@@ -5,7 +5,10 @@
 
     <ul>
       <li v-for="p in filtered" :key="p.id" :class="{ active: p.id === currentId }">
-        <button @click="select(p.id)">{{ p.name }}</button>
+        <button @click="select(p.id)">
+          <div class="name">{{ p.name }}</div>
+          <div class="meta"><small>{{ p.status }}</small></div>
+        </button>
       </li>
     </ul>
   </div>
@@ -38,4 +41,7 @@ function onSearch() {
 .project-selector ul { list-style: none; padding: 0; margin: 8px 0 }
 .project-selector li { margin-bottom: 6px }
 .project-selector li.active button { color: var(--color-primary) }
+.project-selector button{width:100%;text-align:left;padding:8px;border-radius:6px;border:none;background:transparent}
+.project-selector .name{font-weight:600}
+.project-selector .meta{color:var(--color-muted);font-size:12px}
 </style>
