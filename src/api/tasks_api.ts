@@ -12,3 +12,11 @@ export async function createTask(projectId: number, payload: Partial<Task>) {
 export async function changeTaskStatus(projectId: number, taskId: number, status: string) {
   return http(`/api/projects/${projectId}/tasks/${taskId}/status`, { method: 'PATCH', body: JSON.stringify({ status }) })
 }
+
+export async function updateTask(projectId: number, taskId: number, payload: Partial<Task>) {
+  return http(`/api/projects/${projectId}/tasks/${taskId}`, { method: 'PATCH', body: JSON.stringify(payload) })
+}
+
+export async function deleteTask(projectId: number, taskId: number) {
+  return http(`/api/projects/${projectId}/tasks/${taskId}`, { method: 'DELETE' })
+}

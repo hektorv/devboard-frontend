@@ -51,7 +51,37 @@ export const patchTaskStatusConflict = rest.patch(`${BASE}/api/projects/:project
   return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
 })
 
+export const patchTaskOk = rest.patch(`${BASE}/api/projects/:projectId/tasks/:taskId`, (req, res, ctx) => {
+  const projectId = parseInt(req.params.projectId as string, 10)
+  const taskId = parseInt(req.params.taskId as string, 10)
+  const body = req.body as any
+  const updated = {
+    id: taskId,
+    project_id: projectId,
+    title: body.title ?? `Task ${taskId}`,
+    status: body.status ?? 'BACKLOG',
+    priority: body.priority ?? 'MEDIUM',
+    assignee_user_id: body.assignee_user_id ?? null,
+    created_at: new Date().toISOString(),
+    finished_at: body.status === 'DONE' ? new Date().toISOString() : null
+  }
+  return res(ctx.status(200), ctx.json({ data: updated }))
+})
+
+export const patchTaskConflict = rest.patch(`${BASE}/api/projects/:projectId/tasks/:taskId`, (req, res, ctx) => {
+  return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
+})
+
+export const deleteTaskOk = rest.delete(`${BASE}/api/projects/:projectId/tasks/:taskId`, (req, res, ctx) => {
+  return res(ctx.status(204))
+})
+
+export const deleteTaskConflict = rest.delete(`${BASE}/api/projects/:projectId/tasks/:taskId`, (req, res, ctx) => {
+  return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
+})
+
 // Export both handlers by default so common request patterns are covered.
 // Tests may override with `server.use(...)` to simulate errors.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
-export const handlers = [postCreateTaskOk, patchTaskStatusOk, postCreateTaskConflict, patchTaskStatusConflict]
+// Default handlers cover common successful flows; tests can override with `server.use(...)`.
+export const handlers = [postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict]
