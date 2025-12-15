@@ -1,84 +1,191 @@
-Perfecto. Aquí están **las 3 historias faltantes** ya **generadas**, listas para añadir al backlog sin tocar nada más.
+## DevBoard — Backlog MVP con criterios de aceptación (v1.1)
+
+Formato: **Given / When / Then**.
+Transiciones de tarea permitidas: `BACKLOG → IN_PROGRESS → DONE` y `DONE → IN_PROGRESS` (reopen). No existe vuelta a `BACKLOG`.
 
 ---
 
-## EP-04 Reglas clave de negocio (extensión)
+### EP-00 Infraestructura y contrato
 
-### **US-04.3 Política de `finished_at`**
+**US-00.1 Health check**
 
-**Objetivo:** definir comportamiento explícito y testeable.
+* Given el backend está ejecutándose
+* When consumo `GET /api/health`
+* Then recibo `200` con un JSON que indica estado OK
 
-* Given una **tarea** en estado distinto de `DONE`
+**US-00.2 Configuración por entorno**
 
-* When la tarea cambia a `DONE`
+* Given existe `.env.example`
+* When configuro `.env` y arranco el backend
+* Then la app inicia sin credenciales hardcodeadas y falla explícitamente si faltan variables requeridas
 
-* Then el sistema registra automáticamente `finished_at` con la fecha/hora actual
+**US-00.3 Contrato OpenAPI**
 
-* Given una **tarea** en estado `DONE` con `finished_at` informado
-
-* When la tarea cambia a `BACKLOG` o `IN_PROGRESS`
-
-* Then el sistema limpia el campo `finished_at`
-
-* Given un **proyecto** en estado distinto de `ARCHIVED`
-
-* When el proyecto cambia a `ARCHIVED`
-
-* Then el sistema registra automáticamente `finished_at`
-
-* Given un **proyecto** en estado `ARCHIVED` con `finished_at` informado
-
-* When el proyecto cambia a `ACTIVE` u `ON_HOLD`
-
-* Then el sistema limpia el campo `finished_at`
+* Given la especificación OpenAPI
+* When se implementa el backend
+* Then el contrato se cumple exactamente
+* Given cambios en la API
+* When se actualiza el sistema
+* Then se actualiza OpenAPI de forma consistente
 
 ---
 
-### **US-04.4 Operaciones permitidas según estado del proyecto**
+### EP-01 Users (sin autenticación)
 
-**Objetivo:** eliminar ambigüedad de reglas.
+**US-01.1 Crear usuario**
 
-* Given un proyecto en estado `ACTIVE`
+* Given un payload válido de usuario
+* When hago `POST /api/users`
+* Then recibo `201` con el usuario creado
 
-* When se crean, editan, eliminan o cambian de estado tareas
+**US-01.2 Listar y consultar usuario**
 
-* Then la operación es permitida
+* Given existen usuarios
+* When hago `GET /api/users`
+* Then recibo `200` con lista y paginación
+* When hago `GET /api/users/{user_id}`
+* Then recibo `200` o `404` si no existe
 
-* Given un proyecto en estado `ON_HOLD` o `ARCHIVED`
+**US-01.3 Editar usuario**
 
-* When se intenta crear, editar, eliminar o cambiar el estado de una tarea
+* Given un usuario existente
+* When hago `PUT /api/users/{user_id}` con campos válidos
+* Then recibo `200` con los datos actualizados
 
-* Then el sistema rechaza la operación con error de negocio (`409`)
+**US-01.4 Desactivar usuario**
 
-* Given un proyecto en estado `ARCHIVED`
+* Given un usuario existente
+* When hago `DELETE /api/users/{user_id}`
+* Then recibo `204` y el usuario queda desactivado (no usable para nuevas asignaciones)
 
-* When se intenta editar su información descriptiva
+---
 
-* Then el sistema rechaza la operación
+### EP-02 Projects
 
-* Given un proyecto en estado `ARCHIVED`
+**US-02.1 Crear proyecto**
 
-* When se consulta el proyecto o sus tareas
+* Given un payload válido
+* When hago `POST /api/projects`
+* Then recibo `201` y el proyecto queda en estado inicial definido por el sistema
 
+**US-02.2 Listar y consultar proyectos**
+
+* Given existen proyectos
+* When hago `GET /api/projects`
+* Then recibo `200` con lista y paginación
+* When hago `GET /api/projects/{project_id}`
+* Then recibo `200` o `404`
+
+**US-02.3 Editar proyecto**
+
+* Given un proyecto existente
+* When hago `PUT /api/projects/{project_id}`
+* Then recibo `200` con el proyecto actualizado
+
+**US-02.4 Cambiar estado de proyecto**
+
+* Given un proyecto existente
+* When hago `PATCH /api/projects/{project_id}/status`
+* Then recibo `200` con el nuevo estado
+* And si el estado cambia a `ARCHIVED`, se registra `finished_at`
+* And si el estado cambia a `ARCHIVED`, se registra `finished_at` (timestamp)
+
+Notes:
+
+- Projects use **soft-delete** by default. `DELETE /api/projects/{project_id}` sets `deleted_at` and returns `204` on success. If the project has tasks, returns `409` (policy: block deletion). To hard-delete a project, a separate admin workflow must be defined.
+- Pagination: list endpoints use `page` (1-based) and `per_page` query parameters. Defaults: `page=1`, `per_page=20`, `per_page_max=100`.
+
+**US-02.5 Eliminar proyecto**
+
+* Given un proyecto existente
+* When hago `DELETE /api/projects/{project_id}`
+* Then recibo `204`
+* And si el proyecto tiene tareas y la política es “bloquear”, recibo `409`
+
+---
+
+### EP-03 Tasks (scoped por project)
+
+**US-03.1 Crear tarea en un proyecto**
+
+* Given un proyecto existente
+* When hago `POST /api/projects/{project_id}/tasks` con payload válido
+* Then recibo `201` con la tarea creada
+* And si el proyecto no existe recibo `404`
+
+**US-03.2 Listar y consultar tareas de un proyecto**
+
+* Given un proyecto existente con tareas
+* When hago `GET /api/projects/{project_id}/tasks`
+* Then recibo `200` con lista y paginación
+* When hago `GET /api/projects/{project_id}/tasks/{task_id}`
+* Then recibo `200` o `404`
+
+**US-03.3 Editar tarea**
+
+* Given una tarea existente en un proyecto
+* When hago `PUT /api/projects/{project_id}/tasks/{task_id}`
+* Then recibo `200` con la tarea actualizada
+
+**US-03.4 Eliminar tarea**
+
+* Given una tarea existente
+* When hago `DELETE /api/projects/{project_id}/tasks/{task_id}`
+* Then recibo `204`
+
+**US-03.5 Cambiar estado de tarea**
+
+* Given una tarea existente
+* When hago `PATCH /api/projects/{project_id}/tasks/{task_id}/status`
+* Then recibo `200` con el nuevo estado
+* And si cambia a `DONE`, se registra `finished_at`
+* And si cambia de `DONE` a `IN_PROGRESS`, se limpia `finished_at`
+
+**US-03.6 Asignar tarea a usuario**
+
+* Given una tarea existente
+* When asigno `assignee_user_id` válido
+* Then la tarea queda asignada al usuario
+
+**US-03.7 Filtros y búsqueda**
+
+* Given tareas en un proyecto
+* When hago `GET /api/projects/{project_id}/tasks` con filtros (`status`, `priority`, `assignee_user_id`, `q`)
+* Then recibo `200` con solo las tareas que cumplen
+
+---
+
+### EP-04 Reglas de negocio (bloqueos y validaciones)
+
+**US-04.1 Restricciones por estado del proyecto**
+
+* Given un proyecto `ON_HOLD` o `ARCHIVED`
+* When intento crear/editar/eliminar/cambiar estado de una tarea del proyecto
+* Then recibo error de negocio y no se realizan cambios
+
+**US-04.2 Validación de asignación**
+
+* Given una tarea
+* When intento asignar un `assignee_user_id` inexistente
+* Then recibo error y no se guarda
+* When intento asignar a un usuario desactivado
+* Then recibo error de negocio y no se guarda
+
+**US-04.3 Restricción de edición del proyecto archivado**
+
+* Given un proyecto `ARCHIVED`
+* When intento editar sus datos
+* Then recibo error de negocio y no se realizan cambios
+* Given un proyecto `ARCHIVED`
+* When consulto el proyecto o sus tareas
 * Then la operación es permitida (solo lectura)
 
 ---
 
-## EP-00 Infraestructura (extensión)
+## Definición de “Done” del MVP
 
-### **US-00.3 Contrato OpenAPI consistente**
-
-**Objetivo:** asegurar alineación backend–frontend.
-
-* Given la especificación OpenAPI v1
-
-* When el backend está implementado
-
-* Then todos los endpoints, payloads, enums y códigos de error cumplen exactamente el contrato definido
-
-* Given cambios en endpoints o modelos
-
-* When se modifica el sistema
-
-* Then la especificación OpenAPI se actualiza antes o junto con la implementación
+* OpenAPI definida y consistente con la implementación.
+* Backend implementa EP-00..EP-04.
+* Suite de tests pasa y cobertura **≥95%** (deseable 100%).
+* README con pasos de ejecución y tests.
 

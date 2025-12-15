@@ -15,6 +15,8 @@ export default defineConfig({
     setupFiles: ['./tests/setupTests.ts'],
     coverage: {
       reporter: ['text', 'lcov'],
+      // Use istanbul provider to avoid optional @vitest/coverage-v8 installation
+      provider: 'istanbul'
     }
   }
 })
