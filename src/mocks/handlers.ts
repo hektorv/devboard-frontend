@@ -80,8 +80,27 @@ export const deleteTaskConflict = rest.delete(`${BASE}/api/projects/:projectId/t
   return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
 })
 
+export const patchProjectOk = rest.patch(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
+  const projectId = parseInt(req.params.projectId as string, 10)
+  const body = req.body as any
+  const updated = {
+    id: projectId,
+    name: body.name ?? `Project ${projectId}`,
+    description: body.description ?? '',
+    status: body.status ?? 'ACTIVE',
+    created_at: new Date().toISOString(),
+    finished_at: body.status === 'ARCHIVED' ? new Date().toISOString() : null
+  }
+  return res(ctx.status(200), ctx.json({ data: updated }))
+})
+
+export const patchProjectConflict = rest.patch(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
+  return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
+})
+
 // Export both handlers by default so common request patterns are covered.
 // Tests may override with `server.use(...)` to simulate errors.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
-export const handlers = [postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict]
+// Default handlers cover common successful flows; tests can override with `server.use(...)`.
+export const handlers = [postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, patchProjectOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict, patchProjectConflict]

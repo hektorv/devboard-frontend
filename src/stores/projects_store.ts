@@ -37,5 +37,20 @@ export const useProjectsStore = defineStore('projects', {
         throw e
       }
     }
+    ,
+    async updateProject(projectId: number, payload: Partial<Project>) {
+      const idx = this.projects.findIndex(p => p.id === projectId)
+      if (idx === -1) throw new Error('not found')
+      const old = { ...this.projects[idx] }
+      this.projects[idx] = { ...this.projects[idx], ...payload }
+      try {
+        const res = await api.updateProject(projectId, payload)
+        this.projects[idx] = res.data
+        return res
+      } catch (e) {
+        this.projects[idx] = old
+        throw e
+      }
+    }
   }
 })
