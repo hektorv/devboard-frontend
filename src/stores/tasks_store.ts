@@ -1,0 +1,43 @@
+import { defineStore } from 'pinia'
+import type { Task } from '@/domain/types'
+import * as api from '@/api/tasks_api'
+
+export const useTasksStore = defineStore('tasks', {
+  state: () => ({ tasksByProject: {} as Record<number, Task[]>, loadingByProject: {} as Record<number, boolean>, errorByProject: {} as Record<number, any> }),
+  getters: {
+    tasksForProject: (state) => (projectId: number) => state.tasksByProject[projectId] ?? []
+  },
+  actions: {
+    async fetchTasks(projectId: number) {
+      this.loadingByProject[projectId] = true
+      try {
+        const res = await api.listTasks(projectId)
+        this.tasksByProject[projectId] = res.data
+      } finally { this.loadingByProject[projectId] = false }
+    },
+    async changeTaskStatus(projectId: number, taskId: number, status: string) {
+      // optimistic update (simple)
+      const tasks = this.tasksByProject[projectId] ?? []
+      const idx = tasks.findIndex(t => t.id === taskId)
+      if (idx === -1) throw new Error('not found')
+      const old = { ...tasks[idx] }
+      tasks[idx] = { ...tasks[idx], status }
+      try {
+        const res = await api.changeTaskStatus(projectId, taskId, status)
+        tasks[idx] = res.data
+      } catch (e) {
+        tasks[idx] = old
+        throw e
+      }
+    },
+    async createTask(projectId: number, payload: Partial<Task>) {
+      this.loadingByProject[projectId] = true
+      try {
+        const res = await api.createTask(projectId, payload)
+        const item = res.data
+        this.tasksByProject[projectId] = [...(this.tasksByProject[projectId] ?? []), item]
+        return item
+      } finally { this.loadingByProject[projectId] = false }
+    }
+  }
+})

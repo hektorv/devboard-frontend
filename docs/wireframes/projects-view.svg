@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200" height="720" viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#fff"/>
+  <!-- Top bar -->
+  <rect x="0" y="0" width="1200" height="64" fill="#f5f7fb" />
+  <text x="24" y="40" font-family="Inter, Arial" font-size="18" fill="#0f1724">DevBoard — Projects</text>
+
+  <!-- Left sidebar project selector -->
+  <rect x="24" y="84" width="280" height="584" fill="#f8fbff" rx="8" />
+  <text x="40" y="112" font-size="14" fill="#2563EB">Projects</text>
+  <!-- Search box -->
+  <rect x="40" y="128" width="240" height="36" fill="#fff" stroke="#e6eefb" rx="6" />
+  <text x="48" y="152" font-size="12" fill="#94A3B8">Search projects</text>
+  <!-- List items -->
+  <rect x="40" y="176" width="240" height="44" fill="#fff" rx="6" />
+  <text x="56" y="204" font-size="14">Project Alpha</text>
+  <rect x="40" y="232" width="240" height="44" fill="#fff" rx="6" />
+  <text x="56" y="260" font-size="14">Project Beta</text>
+
+  <!-- Main content -->
+  <rect x="320" y="84" width="856" height="120" fill="#fff" rx="8" />
+  <text x="340" y="112" font-size="20" font-weight="600">Project Alpha</text>
+  <text x="340" y="136" font-size="12" fill="#94A3B8">An example project description…</text>
+  <text x="960" y="112" font-size="12" fill="#10B981">Status: ACTIVE</text>
+
+  <!-- Actions -->
+  <rect x="320" y="218" width="160" height="40" fill="#2563EB" rx="8" />
+  <text x="352" y="242" fill="#fff" font-size="14">Create Task</text>
+  <rect x="496" y="218" width="160" height="40" fill="#fff" stroke="#e6eefb" rx="8" />
+  <text x="528" y="242" fill="#2563EB" font-size="14">Edit Project</text>
+
+  <!-- Activity / stats panel -->
+  <rect x="320" y="272" width="420" height="396" fill="#fff" rx="8" />
+  <text x="340" y="296" font-size="14" font-weight="600">Activity</text>
+  <rect x="760" y="272" width="416" height="396" fill="#fff" rx="8" />
+  <text x="780" y="296" font-size="14" font-weight="600">Recent Tasks</text>
+</svg>

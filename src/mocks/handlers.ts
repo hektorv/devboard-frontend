@@ -1,0 +1,35 @@
+import { rest } from 'msw'
+
+// Use a configurable base origin so tests/CI can override where the API
+// lives (e.g. TEST_API_BASE=http://127.0.0.1:3000). Prefer a runtime global
+// override when available, then process.env, otherwise default to http://localhost.
+const BASE = ((globalThis as any).TEST_API_BASE ?? process.env.TEST_API_BASE ?? 'http://localhost').replace(/\/$/, '')
+
+// Use an absolute URL to ensure Node fetch requests to the matching origin are
+// intercepted by MSW in tests.
+export const postCreateTaskConflict = rest.post(`${BASE}/api/projects/:projectId/tasks`, (req, res, ctx) => {
+  return res(
+    ctx.status(409),
+    ctx.json({ error_code: 'project_read_only', message: 'Project is read-only (ARCHIVED or ON_HOLD)', details: {} })
+  )
+})
+
+export const postCreateTaskOk = rest.post(`${BASE}/api/projects/:projectId/tasks`, (req, res, ctx) => {
+  const projectId = parseInt(req.params.projectId as string, 10)
+  const body = req.body as any
+  const created = {
+    id: Math.floor(Math.random() * 10000) + 100,
+    project_id: projectId,
+    title: body.title || 'Untitled',
+    status: body.status || 'BACKLOG',
+    priority: body.priority || 'MEDIUM',
+    assignee_user_id: body.assignee_user_id ?? null,
+    created_at: new Date().toISOString(),
+    finished_at: null
+  }
+  return res(ctx.status(201), ctx.json({ data: created }))
+})
+
+// Export both handlers by default so common request patterns are covered.
+// Tests may override with `server.use(...)` to simulate errors.
+export const handlers = [postCreateTaskOk, postCreateTaskConflict]
