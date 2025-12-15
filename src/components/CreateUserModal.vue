@@ -50,15 +50,27 @@ async function onCreate() {
   try {
     if (!validate()) return
     const store = useUsersStore()
-    const created = await store.createUser({ name: form.value.name, email: form.value.email })
+    // send payload matching OpenAPI: display_name + email
+    const created = await store.createUser({ display_name: form.value.display_name, email: form.value.email })
     emit('created', created)
     emit('close')
   } catch (e: any) {
     if (e && typeof e === 'object') {
-      if (e.message) error.value = e.message
-      else if (e.error_code) error.value = e.error_code
-      else if (e.detail && Array.isArray(e.detail) && e.detail[0]?.msg) error.value = e.detail[0].msg
-      else error.value = 'An error occurred'
+      // Normalize several possible error shapes coming from the backend:
+      // - { error_code, message }
+      // - { detail: { error_code, message } }
+      // - { detail: [{ loc, msg }] }
+      if (e.detail && typeof e.detail === 'object' && !Array.isArray(e.detail)) {
+        error.value = (e.detail as any).message || (e.detail as any).error_code || 'An error occurred'
+      } else if (Array.isArray((e as any).detail) && (e as any).detail[0]?.msg) {
+        error.value = (e as any).detail[0].msg
+      } else if (e.message) {
+        error.value = e.message
+      } else if (e.error_code) {
+        error.value = e.error_code
+      } else {
+        error.value = 'An error occurred'
+      }
     }
   } finally { loading.value = false }
 }
