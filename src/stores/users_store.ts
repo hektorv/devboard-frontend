@@ -15,5 +15,33 @@ export const useUsersStore = defineStore('users', {
         this.users = res.data
       } finally { this.loading = false }
     }
+    ,
+    async createUser(payload: Partial<User>) {
+      this.loading = true
+      try {
+        const res = await api.createUser(payload)
+        const item = res.data
+        this.users = [...this.users, item]
+        return item
+      } catch (e) {
+        this.error = e
+        throw e
+      } finally { this.loading = false }
+    },
+    async deactivateUser(userId: number) {
+      // optimistic toggle
+      const idx = this.users.findIndex(u => u.id === userId)
+      if (idx === -1) throw new Error('not found')
+      const old = { ...this.users[idx] }
+      this.users[idx] = { ...this.users[idx], is_active: false }
+      try {
+        const res = await api.deactivateUser(userId)
+        return res
+      } catch (e) {
+        this.users[idx] = old
+        this.error = e
+        throw e
+      }
+    }
   }
 })

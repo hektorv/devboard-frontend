@@ -14,6 +14,24 @@ export const postCreateTaskConflict = rest.post(`${BASE}/api/projects/:projectId
   )
 })
 
+export const postCreateUserOk = rest.post(`${BASE}/api/users`, (req, res, ctx) => {
+  const body = req.body as any
+  const created = { id: Math.floor(Math.random()*10000)+1, name: body.name, email: body.email, is_active: true }
+  return res(ctx.status(201), ctx.json({ data: created }))
+})
+
+export const postCreateUserConflict = rest.post(`${BASE}/api/users`, (req, res, ctx) => {
+  return res(ctx.status(409), ctx.json({ error_code: 'user_exists', message: 'User already exists', details: {} }))
+})
+
+export const deleteUserOk = rest.delete(`${BASE}/api/users/:userId`, (req, res, ctx) => {
+  return res(ctx.status(204))
+})
+
+export const deleteUserConflict = rest.delete(`${BASE}/api/users/:userId`, (req, res, ctx) => {
+  return res(ctx.status(409), ctx.json({ error_code: 'user_inactive', message: 'User cannot be deactivated', details: {} }))
+})
+
 export const postCreateTaskOk = rest.post(`${BASE}/api/projects/:projectId/tasks`, (req, res, ctx) => {
   const projectId = parseInt(req.params.projectId as string, 10)
   const body = req.body as any
@@ -103,4 +121,5 @@ export const patchProjectConflict = rest.patch(`${BASE}/api/projects/:projectId`
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
-export const handlers = [postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, patchProjectOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict, patchProjectConflict]
+// Default handlers cover common successful flows; tests can override with `server.use(...)`.
+export const handlers = [postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, patchProjectOk, postCreateUserOk, deleteUserOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict, patchProjectConflict, postCreateUserConflict, deleteUserConflict]
