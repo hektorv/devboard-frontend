@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import type { Task } from '@/domain/types'
 import * as api from '@/api/tasks_api'
+import { useProjectsStore } from '@/stores/projects_store'
 
 export const useTasksStore = defineStore('tasks', {
   state: () => ({ tasksByProject: {} as Record<number, Task[]>, loadingByProject: {} as Record<number, boolean>, errorByProject: {} as Record<number, any> }),
@@ -31,6 +32,15 @@ export const useTasksStore = defineStore('tasks', {
       }
     },
     async createTask(projectId: number, payload: Partial<Task>) {
+      // Guard: don't attempt to create tasks on read-only projects (client-side safety)
+      const projects = useProjectsStore()
+      const project = projects.projects.find(p => p.id === projectId)
+      if (project && project.status !== 'ACTIVE') {
+        const err = { error_code: 'project_read_only', message: 'Project is read-only (ARCHIVED or ON_HOLD)' }
+        this.errorByProject[projectId] = err
+        throw err
+      }
+
       this.loadingByProject[projectId] = true
       try {
         const res = await api.createTask(projectId, payload)

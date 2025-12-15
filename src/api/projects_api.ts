@@ -14,5 +14,6 @@ export async function changeProjectStatus(projectId: number, status: string) {
 }
 
 export async function updateProject(projectId: number, payload: Partial<Project>) {
-  return http(`/api/projects/${projectId}`, { method: 'PATCH', body: JSON.stringify(payload) })
+  // Use PUT to align with OpenAPI `PUT /api/projects/{project_id}`
+  return http(`/api/projects/${projectId}`, { method: 'PUT', body: JSON.stringify(payload) })
 }

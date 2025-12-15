@@ -24,6 +24,10 @@ export const postCreateUserConflict = rest.post(`${BASE}/api/users`, (req, res, 
   return res(ctx.status(409), ctx.json({ error_code: 'user_exists', message: 'User already exists', details: {} }))
 })
 
+export const postCreateUserValidation = rest.post(`${BASE}/api/users`, (req, res, ctx) => {
+  return res(ctx.status(422), ctx.json({ detail: [{ loc: ['body', 'email'], msg: 'value is not a valid email', type: 'value_error.email' }] }))
+})
+
 export const deleteUserOk = rest.delete(`${BASE}/api/users/:userId`, (req, res, ctx) => {
   return res(ctx.status(204))
 })
@@ -48,13 +52,12 @@ export const postCreateTaskOk = rest.post(`${BASE}/api/projects/:projectId/tasks
   return res(ctx.status(201), ctx.json({ data: created }))
 })
 
-export const patchTaskStatusOk = rest.patch(`${BASE}/api/projects/:projectId/tasks/:taskId/status`, (req, res, ctx) => {
-  const projectId = parseInt(req.params.projectId as string, 10)
+export const patchTaskStatusOk = rest.patch(`${BASE}/api/tasks/:taskId/status`, (req, res, ctx) => {
   const taskId = parseInt(req.params.taskId as string, 10)
   const body = req.body as any
   const updated = {
     id: taskId,
-    project_id: projectId,
+    project_id: body.project_id ?? null,
     title: body.title || 'Updated',
     status: body.status || 'IN_PROGRESS',
     priority: 'MEDIUM',
@@ -65,17 +68,16 @@ export const patchTaskStatusOk = rest.patch(`${BASE}/api/projects/:projectId/tas
   return res(ctx.status(200), ctx.json({ data: updated }))
 })
 
-export const patchTaskStatusConflict = rest.patch(`${BASE}/api/projects/:projectId/tasks/:taskId/status`, (req, res, ctx) => {
+export const patchTaskStatusConflict = rest.patch(`${BASE}/api/tasks/:taskId/status`, (req, res, ctx) => {
   return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
 })
 
-export const patchTaskOk = rest.patch(`${BASE}/api/projects/:projectId/tasks/:taskId`, (req, res, ctx) => {
-  const projectId = parseInt(req.params.projectId as string, 10)
+export const patchTaskOk = rest.put(`${BASE}/api/tasks/:taskId`, (req, res, ctx) => {
   const taskId = parseInt(req.params.taskId as string, 10)
   const body = req.body as any
   const updated = {
     id: taskId,
-    project_id: projectId,
+    project_id: body.project_id ?? null,
     title: body.title ?? `Task ${taskId}`,
     status: body.status ?? 'BACKLOG',
     priority: body.priority ?? 'MEDIUM',
@@ -86,19 +88,19 @@ export const patchTaskOk = rest.patch(`${BASE}/api/projects/:projectId/tasks/:ta
   return res(ctx.status(200), ctx.json({ data: updated }))
 })
 
-export const patchTaskConflict = rest.patch(`${BASE}/api/projects/:projectId/tasks/:taskId`, (req, res, ctx) => {
+export const patchTaskConflict = rest.put(`${BASE}/api/tasks/:taskId`, (req, res, ctx) => {
   return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
 })
 
-export const deleteTaskOk = rest.delete(`${BASE}/api/projects/:projectId/tasks/:taskId`, (req, res, ctx) => {
+export const deleteTaskOk = rest.delete(`${BASE}/api/tasks/:taskId`, (req, res, ctx) => {
   return res(ctx.status(204))
 })
 
-export const deleteTaskConflict = rest.delete(`${BASE}/api/projects/:projectId/tasks/:taskId`, (req, res, ctx) => {
+export const deleteTaskConflict = rest.delete(`${BASE}/api/tasks/:taskId`, (req, res, ctx) => {
   return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
 })
 
-export const patchProjectOk = rest.patch(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
+export const patchProjectOk = rest.put(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
   const projectId = parseInt(req.params.projectId as string, 10)
   const body = req.body as any
   const updated = {
@@ -112,7 +114,7 @@ export const patchProjectOk = rest.patch(`${BASE}/api/projects/:projectId`, (req
   return res(ctx.status(200), ctx.json({ data: updated }))
 })
 
-export const patchProjectConflict = rest.patch(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
+export const patchProjectConflict = rest.put(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
   return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
 })
 
@@ -122,4 +124,5 @@ export const patchProjectConflict = rest.patch(`${BASE}/api/projects/:projectId`
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
-export const handlers = [postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, patchProjectOk, postCreateUserOk, deleteUserOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict, patchProjectConflict, postCreateUserConflict, deleteUserConflict]
+// Default handlers cover common successful flows; tests can override with `server.use(...)`.
+export const handlers = [postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, patchProjectOk, postCreateUserOk, deleteUserOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict, patchProjectConflict, postCreateUserConflict, postCreateUserValidation, deleteUserConflict]

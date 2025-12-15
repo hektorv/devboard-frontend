@@ -11,7 +11,7 @@ describe('Users integration (MSW)', () => {
     server.use(postCreateUserOk)
     const store = useUsersStore()
     store.users = []
-    const created = await store.createUser({ name: 'X', email: 'x@x' })
+    const created = await store.createUser({ display_name: 'X', email: 'x@x' })
     expect(created).toBeTruthy()
     expect(store.users.length).toBe(1)
   })
@@ -20,7 +20,7 @@ describe('Users integration (MSW)', () => {
     server.use(postCreateUserConflict)
     const store = useUsersStore()
     let caught: any = null
-    try { await store.createUser({ name: 'X', email: 'x@x' }) } catch(e) { caught = e }
+    try { await store.createUser({ display_name: 'X', email: 'x@x' }) } catch(e) { caught = e }
     expect(caught).toBeTruthy()
     expect(store.users.length).toBe(0)
   })

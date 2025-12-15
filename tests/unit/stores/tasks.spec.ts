@@ -65,4 +65,21 @@ describe('TasksStore', () => {
     expect(caught).toBeTruthy()
     expect(store.tasksByProject[12][0].title).toBe('KeepMe')
   })
+
+  it('prevents creating a task on an ARCHIVED project (client-side guard)', async () => {
+    const store = useTasksStore()
+    // populate projects store with an archived project
+    const { useProjectsStore } = await import('@/stores/projects_store')
+    const pstore = useProjectsStore()
+    pstore.projects = [{ id: 20, name: 'arch', status: 'ARCHIVED', created_at: new Date().toISOString() } as any]
+
+    let caught: any = null
+    try {
+      await store.createTask(20, { title: 'not allowed' })
+    } catch (e) {
+      caught = e
+    }
+    expect(caught).toBeTruthy()
+    expect((store.errorByProject[20] as any).error_code).toBe('project_read_only')
+  })
 })
