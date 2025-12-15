@@ -20,5 +20,22 @@ export const useProjectsStore = defineStore('projects', {
       } finally { this.loading = false }
     },
     setCurrentProject(id: number) { this.currentProjectId = id }
+    ,
+    async changeProjectStatus(projectId: number, status: string) {
+      const idx = this.projects.findIndex(p => p.id === projectId)
+      if (idx === -1) throw new Error('not found')
+      const old = { ...this.projects[idx] }
+      // optimistic local update
+      this.projects[idx] = { ...this.projects[idx], status }
+      try {
+        const res = await api.changeProjectStatus(projectId, status)
+        this.projects[idx] = res.data
+        return res
+      } catch (e) {
+        // revert
+        this.projects[idx] = old
+        throw e
+      }
+    }
   }
 })
