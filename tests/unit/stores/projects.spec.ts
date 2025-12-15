@@ -25,6 +25,29 @@ describe('ProjectsStore', () => {
     expect(store.projects[0].finished_at).toBeNull()
   })
 
+  it('updates project successfully and reverts on error', async () => {
+    const store = useProjectsStore()
+    store.projects = [{ id: 3, name: 'Old', status: 'ACTIVE', created_at: new Date().toISOString(), description: '' }]
+
+    // success case
+    vi.spyOn(api, 'updateProject').mockResolvedValue({ data: { ...store.projects[0], name: 'New' } })
+    const res = await store.updateProject(3, { name: 'New' })
+    expect(res).toBeTruthy()
+    expect(store.projects[0].name).toBe('New')
+
+    // revert on error
+    vi.spyOn(api, 'updateProject').mockRejectedValue({ error_code: 'project_read_only' })
+    let caught: any = null
+    try {
+      await store.updateProject(3, { name: 'Bad' })
+    } catch (e) {
+      caught = e
+    }
+
+    expect(caught).toBeTruthy()
+    expect(store.projects[0].name).toBe('New')
+  })
+
   it('reverts optimistic update when API fails', async () => {
     const store = useProjectsStore()
     store.projects = [{ id: 2, name: 'P2', status: 'ACTIVE', created_at: new Date().toISOString(), description: '' }]
