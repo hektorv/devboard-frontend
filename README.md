@@ -16,6 +16,16 @@ Run dev server:
 npm run dev
 ```
 
+Dev server proxy (avoid CORS) ⚠️
+
+If your backend runs on a different port (for example, `http://localhost:8000`), you can make the dev server proxy all `/api` requests to it. Start the dev server like this:
+
+```bash
+VITE_API_BASE=http://localhost:8000 npm run dev
+```
+
+This avoids CORS issues in the browser by forwarding `/api` requests to your backend as if they were same-origin.
+
 Run tests (Vitest):
 
 ```bash
