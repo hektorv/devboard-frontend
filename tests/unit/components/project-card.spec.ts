@@ -9,9 +9,16 @@ test('renders project card and emits events', async () => {
   expect(screen.getByText('P1')).toBeTruthy()
   expect(screen.getByText('ACTIVE')).toBeTruthy()
 
-  await fireEvent.click(screen.getByText('Open'))
+  // clicking the title/card selects the project
+  await fireEvent.click(screen.getByText('P1'))
   expect(emitted()).toHaveProperty('select')
 
-  await fireEvent.click(screen.getByText('Edit'))
+  // edit button emits edit
+  const edit = screen.getByLabelText('Edit project')
+  await fireEvent.click(edit)
   expect(emitted()).toHaveProperty('edit')
+  // delete button emits delete
+  const del = screen.getByLabelText('Delete project')
+  await fireEvent.click(del)
+  expect(emitted()).toHaveProperty('delete')
 })

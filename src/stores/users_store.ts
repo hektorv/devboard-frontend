@@ -28,6 +28,21 @@ export const useUsersStore = defineStore('users', {
         throw e
       } finally { this.loading = false }
     },
+    async updateUser(userId: number, payload: Partial<User>) {
+      const idx = this.users.findIndex(u => u.id === userId)
+      if (idx === -1) throw new Error('not found')
+      const old = { ...this.users[idx] }
+      this.users[idx] = { ...this.users[idx], ...payload }
+      try {
+        const res = await api.updateUser(userId, payload)
+        this.users[idx] = res.data
+        return res.data
+      } catch (e) {
+        this.users[idx] = old
+        this.error = e
+        throw e
+      }
+    },
     async deactivateUser(userId: number) {
       // optimistic toggle
       const idx = this.users.findIndex(u => u.id === userId)

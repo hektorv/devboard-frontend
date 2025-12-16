@@ -51,6 +51,7 @@ export const useTasksStore = defineStore('tasks', {
     }
     ,
     async updateTask(projectId: number, taskId: number, payload: Partial<Task>) {
+      payload.priority = payload.priority || 'MEDIUM'; // Asignar valor predeterminado si no está presente
       const tasks = this.tasksByProject[projectId] ?? []
       const idx = tasks.findIndex(t => t.id === taskId)
       if (idx === -1) throw new Error('not found')

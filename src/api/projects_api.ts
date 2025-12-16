@@ -17,3 +17,7 @@ export async function updateProject(projectId: number, payload: Partial<Project>
   // Use PUT to align with OpenAPI `PUT /api/projects/{project_id}`
   return http(`/api/projects/${projectId}`, { method: 'PUT', body: JSON.stringify(payload) })
 }
+
+export async function deleteProject(projectId: number) {
+  return http(`/api/projects/${projectId}`, { method: 'DELETE' })
+}

@@ -7,7 +7,6 @@
         <router-link to="/board">Board</router-link>
         <router-link to="/tasks">Tasks</router-link>
         <router-link to="/users">Users</router-link>
-        <a href="/docs/test-plan.md" target="_blank" rel="noopener">Docs</a>
       </nav>
     </header>
 

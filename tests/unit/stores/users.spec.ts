@@ -36,4 +36,23 @@ describe('UsersStore', () => {
     expect(caught).toBeTruthy()
     expect(store.users[0].is_active).toBe(true)
   })
+
+  it('updates user optimistically and reverts on error', async ()=> {
+    const store = useUsersStore()
+    store.users = [{ id: 4, display_name: 'D', email: 'd@x', is_active: true } as any]
+
+    // success case
+    vi.spyOn(api, 'updateUser').mockResolvedValue({ data: { id: 4, display_name: 'D-new', email: 'dnew@x', is_active: true } })
+    const updated = await store.updateUser(4, { display_name: 'D-new', email: 'dnew@x' })
+    expect(updated.display_name).toBe('D-new')
+    expect(store.users[0].display_name).toBe('D-new')
+
+    // revert on error
+    store.users = [{ id: 5, display_name: 'E', email: 'e@x', is_active: true } as any]
+    vi.spyOn(api, 'updateUser').mockRejectedValue({ error_code: 'some_error' })
+    let caught: any = null
+    try { await store.updateUser(5, { display_name: 'E2' }) } catch(e) { caught = e }
+    expect(caught).toBeTruthy()
+    expect(store.users[0].display_name).toBe('E')
+  })
 })

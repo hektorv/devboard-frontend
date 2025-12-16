@@ -20,6 +20,27 @@ export const postCreateUserOk = rest.post(`${BASE}/api/users`, (req, res, ctx) =
   return res(ctx.status(201), ctx.json({ data: created }))
 })
 
+export const postCreateProjectOk = rest.post(`${BASE}/api/projects`, (req, res, ctx) => {
+  const body = req.body as any
+  const created = { id: Math.floor(Math.random()*10000)+1, name: body.name, description: body.description ?? '', status: 'ACTIVE', created_at: new Date().toISOString(), finished_at: null }
+  return res(ctx.status(201), ctx.json({ data: created }))
+})
+
+export const getListProjects = rest.get(`${BASE}/api/projects`, (req, res, ctx) => {
+  const items = []
+  return res(ctx.status(200), ctx.json({ data: items }))
+})
+
+export const getListProjectTasks = rest.get(`${BASE}/api/projects/:projectId/tasks`, (req, res, ctx) => {
+  const projectId = parseInt(req.params.projectId as string, 10)
+  // default empty list
+  return res(ctx.status(200), ctx.json({ data: [] }))
+})
+
+export const getListUsers = rest.get(`${BASE}/api/users`, (req, res, ctx) => {
+  return res(ctx.status(200), ctx.json({ data: [] }))
+})
+
 export const postCreateUserConflict = rest.post(`${BASE}/api/users`, (req, res, ctx) => {
   return res(ctx.status(409), ctx.json({ error_code: 'user_exists', message: 'User already exists', details: {} }))
 })
@@ -114,8 +135,29 @@ export const patchProjectOk = rest.put(`${BASE}/api/projects/:projectId`, (req, 
   return res(ctx.status(200), ctx.json({ data: updated }))
 })
 
+export const putUserOk = rest.put(`${BASE}/api/users/:userId`, (req, res, ctx) => {
+  const userId = parseInt(req.params.userId as string, 10)
+  const body = req.body as any
+  const updated = {
+    id: userId,
+    display_name: body.display_name ?? body.name ?? `User ${userId}`,
+    email: body.email ?? '',
+    is_active: body.is_active ?? true,
+    created_at: new Date().toISOString()
+  }
+  return res(ctx.status(200), ctx.json({ data: updated }))
+})
+
 export const patchProjectConflict = rest.put(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
   return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project is read-only', details: {} }))
+})
+
+export const deleteProjectOk = rest.delete(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
+  return res(ctx.status(204))
+})
+
+export const deleteProjectConflict = rest.delete(`${BASE}/api/projects/:projectId`, (req, res, ctx) => {
+  return res(ctx.status(409), ctx.json({ error_code: 'project_read_only', message: 'Project cannot be deleted', details: {} }))
 })
 
 // Export both handlers by default so common request patterns are covered.
@@ -125,4 +167,4 @@ export const patchProjectConflict = rest.put(`${BASE}/api/projects/:projectId`, 
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
 // Default handlers cover common successful flows; tests can override with `server.use(...)`.
-export const handlers = [postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, patchProjectOk, postCreateUserOk, deleteUserOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict, patchProjectConflict, postCreateUserConflict, postCreateUserValidation, deleteUserConflict]
+export const handlers = [getListProjects, getListUsers, getListProjectTasks, postCreateTaskOk, patchTaskStatusOk, patchTaskOk, deleteTaskOk, patchProjectOk, postCreateUserOk, deleteUserOk, putUserOk, postCreateProjectOk, deleteProjectOk, postCreateTaskConflict, patchTaskStatusConflict, patchTaskConflict, deleteTaskConflict, deleteProjectConflict, patchProjectConflict, postCreateUserConflict, postCreateUserValidation, deleteUserConflict]

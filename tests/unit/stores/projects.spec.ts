@@ -58,4 +58,48 @@ describe('ProjectsStore', () => {
     // store should have reverted to original status
     expect(store.projects[0].status).toBe('ACTIVE')
   })
+
+  it('deletes project and reverts on error', async ()=>{
+    const store = useProjectsStore()
+    store.projects = [{ id: 6, name: 'ToDelete', status: 'ACTIVE', created_at: new Date().toISOString(), description: '' }]
+
+    vi.spyOn(api, 'deleteProject').mockResolvedValue({})
+    await store.deleteProject(6)
+    expect(store.projects.length).toBe(0)
+
+    // revert on error
+    store.projects = [{ id: 7, name: 'Keep', status: 'ACTIVE', created_at: new Date().toISOString(), description: '' }]
+    vi.spyOn(api, 'deleteProject').mockRejectedValue({ error_code: 'project_read_only' })
+    let caught: any = null
+    try { await store.deleteProject(7) } catch(e) { caught = e }
+    expect(caught).toBeTruthy()
+    expect(store.projects.length).toBe(1)
+  })
+
+  it('fetches projects and sets loading state', async () => {
+    const store = useProjectsStore()
+    vi.spyOn(api, 'listProjects').mockResolvedValue({ data: [{ id: 10, name: 'X', status: 'ACTIVE', created_at: new Date().toISOString(), description: '' }] } as any)
+    await store.fetchProjects()
+    expect(store.projects.length).toBe(1)
+  })
+
+  it('throws when changing status of unknown project', async () => {
+    const store = useProjectsStore()
+    store.projects = []
+    await expect(store.changeProjectStatus(999, 'ARCHIVED')).rejects.toBeTruthy()
+  })
+
+  it('throws when updating unknown project', async () => {
+    const store = useProjectsStore()
+    store.projects = []
+    await expect(store.updateProject(999, { name: 'X' })).rejects.toBeTruthy()
+  })
+
+  it('currentProject and isCurrentProjectReadOnly getters work', ()=> {
+    const store = useProjectsStore()
+    store.projects = [{ id: 20, name: 'G', status: 'ARCHIVED', created_at: new Date().toISOString(), description: '' }]
+    store.setCurrentProject(20)
+    expect(store.currentProject).toBeTruthy()
+    expect(store.isCurrentProjectReadOnly).toBe(true)
+  })
 })

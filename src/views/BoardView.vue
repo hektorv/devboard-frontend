@@ -1,10 +1,11 @@
 <template>
   <div class="board container">
     <div class="columns">
-      <KanbanColumn title="Backlog" :tasks="backlog" />
-      <KanbanColumn title="In Progress" :tasks="inProgress" />
-      <KanbanColumn title="Done" :tasks="done" />
+        <KanbanColumn title="Backlog" :tasks="backlog" @edit="onEditTask" />
+        <KanbanColumn title="In Progress" :tasks="inProgress" @edit="onEditTask" />
+        <KanbanColumn title="Done" :tasks="done" @edit="onEditTask" />
     </div>
+      <EditTaskModal :open="openEdit" :projectId="projectsStore.currentProjectId" :task="editingTask" @close="openEdit = false" @saved="onSavedTask" />
   </div>
 </template>
 
@@ -13,6 +14,7 @@ import { computed, onMounted } from 'vue'
 import KanbanColumn from '@/components/KanbanColumn.vue'
 import { useTasksStore } from '@/stores/tasks_store'
 import { useProjectsStore } from '@/stores/projects_store'
+import EditTaskModal from '@/components/EditTaskModal.vue'
 
 const tasksStore = useTasksStore()
 const projectsStore = useProjectsStore()
@@ -26,6 +28,23 @@ const tasks = computed(()=> tasksStore.tasksForProject(projectsStore.currentProj
 const backlog = computed(()=> (tasks.value||[]).filter(t=>t.status==='BACKLOG'))
 const inProgress = computed(()=> (tasks.value||[]).filter(t=>t.status==='IN_PROGRESS'))
 const done = computed(()=> (tasks.value||[]).filter(t=>t.status==='DONE'))
+
+// Edit modal state
+import { ref } from 'vue'
+const openEdit = ref(false)
+const editingTask = ref<any | null>(null)
+
+function onEditTask(taskId: number){
+  const t = tasks.value.find(x=>x.id===taskId) ?? null
+  editingTask.value = t
+  openEdit.value = true
+}
+
+function onSavedTask(updated: any){
+  openEdit.value = false
+  // tasks store already updated by updateTask
+}
+
 </script>
 
 <style scoped>

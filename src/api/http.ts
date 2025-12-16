@@ -18,10 +18,14 @@ export async function http<T = any>(input: RequestInfo, init?: RequestInit): Pro
     requestInput = `${base}${input}`
   }
 
+  console.log('HTTP Request:', requestInput, init);
+
   const res = await fetch(requestInput, { ...init, signal, headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) } })
   const text = await res.text()
   let payload: any = null
   try { payload = text ? JSON.parse(text) : null } catch (e) { /* ignore invalid json */ }
+
+  console.log('HTTP Response:', res.status, payload);
 
   if (!res.ok) {
     const err: ApiError = payload ?? { error_code: 'http_error', message: res.statusText }

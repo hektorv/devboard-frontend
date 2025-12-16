@@ -9,6 +9,7 @@
       <li v-for="u in users" :key="u.id" class="user-row">
         <span>{{ u.display_name ?? u.name }} <small v-if="!u.is_active">(inactive)</small></span>
         <div class="actions">
+          <button @click="$emit('edit', u.id)">Edit</button>
           <button @click="$emit('deactivate', u.id)" :disabled="!u.is_active">Deactivate</button>
         </div>
       </li>

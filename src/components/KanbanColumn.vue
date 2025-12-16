@@ -4,7 +4,7 @@
       <h3>{{ title }} <small>({{ tasks.length }})</small></h3>
     </header>
     <div class="column-body">
-      <TaskCard v-for="t in tasks" :key="t.id" :task="t" />
+      <TaskCard v-for="t in tasks" :key="t.id" :task="t" @edit="$emit('edit', t.id)" @delete="$emit('delete', t.id)" />
     </div>
   </div>
 </template>
